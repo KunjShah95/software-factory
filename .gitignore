@@ -21,3 +21,14 @@ reports/
 
 # Phase 0 exit-check logs (bun run phase0:e2e)
 .phase0-e2e/
+
+# Graphify knowledge-graph output (regenerable: /graphify --update)
+graphify-out/
+.graphify_python
+.graphify_detect.json
+.graphify_extract.json
+.graphify_ast.json
+.graphify_semantic.json
+.graphify_analysis.json
+.graphify_labels.json
+.graphify_incremental.json
