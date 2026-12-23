@@ -14,6 +14,11 @@ const CREDENTIAL_SHAPES: readonly RegExp[] = [
   /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/g,
   /\bgh[pousr]_[A-Za-z0-9]{30,}/g,
   /\bgithub_pat_[A-Za-z0-9_]{40,}/g,
+  // GitLab: personal, runner, deploy, CI/CD and pipeline trigger tokens.
+  /\bgl(?:pat|rt|dt|cbt|ptt)-[A-Za-z0-9_-]{20,}/g,
+  // Sentry's user auth token, and Jira's API token.
+  /\bsntrys_[A-Za-z0-9_+/=.-]{16,}/g,
+  /\bATATT[A-Za-z0-9_-]{20,}/g,
   /\bsfrun_[a-f0-9]{64}\b/g,
   /\bxox[baprs]-[A-Za-z0-9-]{10,}/g,
   /\bxapp-\d-[A-Za-z0-9-]{16,}/g,
@@ -23,7 +28,11 @@ const CREDENTIAL_SHAPES: readonly RegExp[] = [
   /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/]{32,}={0,2}/g,
   /\bAIza[A-Za-z0-9_-]{35}\b/g,
   /\be2b_[A-Za-z0-9_-]{24,}/g,
-  /\bAKIA[0-9A-Z]{16}\b/g,
+  // AWS access key ids, long-term and temporary (session tokens).
+  /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/g,
+  // A JWT: two JSON segments and a signature. Run tokens are `sfrun_`, but an OAuth or
+  // identity token of the shape could reach a transcript too.
+  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
   /-----BEGIN ([A-Z ]*PRIVATE KEY)-----(?:[A-Za-z0-9+/=\s]|\\[nr])*(?:-----END \1-----)?/g,
 ];
 
