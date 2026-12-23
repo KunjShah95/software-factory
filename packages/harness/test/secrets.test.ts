@@ -39,6 +39,19 @@ const lookalikes = [
 ];
 
 describe("credential shapes", () => {
+  // Sandbox output reaches the guard synchronously, so a near-miss must not backtrack.
+  it("scans a large JWT lookalike in linear time", () => {
+    const text = "eyJaaaaaaaaaa-".repeat(16_000);
+    const started = performance.now();
+    expect(createSecretGuard().redact(text)).toBe(text);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
+  it("redacts a JWT glued to a hyphenated prefix", () => {
+    const jwt = [`eyJ${"a".repeat(16)}`, `eyJ${"b".repeat(16)}`, "c".repeat(12)].join(".");
+    expect(createSecretGuard().redact(`session-${jwt}`)).not.toContain(jwt);
+  });
+
   for (const [name, sample] of shapes)
     it(`redacts a ${name} credential`, () => {
       const out = createSecretGuard().redact(`before ${sample} after`);

@@ -31,8 +31,9 @@ const CREDENTIAL_SHAPES: readonly RegExp[] = [
   // AWS access key ids, long-term and temporary (session tokens).
   /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/g,
   // A JWT: two JSON segments and a signature. Run tokens are `sfrun_`, but an OAuth or
-  // identity token of the shape could reach a transcript too.
-  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
+  // identity token of the shape could reach a transcript too. The payload's `eyJ` marks it: a
+  // match starts only at the start of a run, so text that is no token is scanned in linear time.
+  /(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{13,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
   /-----BEGIN ([A-Z ]*PRIVATE KEY)-----(?:[A-Za-z0-9+/=\s]|\\[nr])*(?:-----END \1-----)?/g,
 ];
 
