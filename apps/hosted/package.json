@@ -30,7 +30,7 @@
     "@agentrail/sync": "workspace:*",
     "@agentrail/teams": "workspace:*",
     "@agentrail/workflow": "workspace:*",
-    "hono": "4.13.21",
+    "hono": "4.13.28",
     "pg": "8.23.1"
   },
   "devDependencies": {
