@@ -374,4 +374,55 @@ describe("Phase 2 red team: the webhook relay", () => {
     const created = (await w.events()).find((e) => e.type === "work_item.created");
     expect(JSON.stringify(created?.payload)).toContain("sentry_prod:");
   });
+
+  it("a captured delivery stops verifying once its source rotates the secret", async () => {
+    const w = await world();
+    const genuine = signed("sentry", SECRETS.sentry_prod as string, sentryEvent("9".repeat(32)));
+    await w.post("sentry_prod", genuine);
+    await w.pull("sentry_prod");
+    expect(await w.count("work_item.created")).toBe(1);
+
+    const rotated = createPushIntake({
+      sources: SOURCES,
+      sourceSecrets: SOURCES.map(({ id }) => ({
+        sourceId: id as string,
+        // The old secret is gone from the source: only the new one is configured.
+        secrets: [id === "sentry_prod" ? "test-token-rotated" : (SECRETS[id as string] as string)],
+      })),
+    });
+    if (!rotated.ok) throw new Error(rotated.error.join("; "));
+    const captured: InboundDelivery = {
+      transport: "webhook",
+      sourceId: "sentry_prod",
+      receivedAt: NOW,
+      headers: genuine.headers,
+      body: new TextEncoder().encode(genuine.body),
+    };
+    // The attack: the bytes that were valid before the rotation, sent again.
+    expect(rotated.value.verify(captured, NOW)).toMatchObject({ ok: false, code: "bad_signature" });
+
+    // Controls: the new secret verifies the same event, and hex case is not part of the value.
+    const resigned = signed("sentry", "test-token-rotated", sentryEvent("9".repeat(32)));
+    expect(rotated.value.verify({ ...captured, headers: resigned.headers }, NOW)).toMatchObject({
+      ok: true,
+    });
+    const upper = {
+      ...captured,
+      headers: {
+        ...resigned.headers,
+        "sentry-hook-signature": (
+          resigned.headers["sentry-hook-signature"] as string
+        ).toUpperCase(),
+      },
+    };
+    expect(rotated.value.verify(upper, NOW)).toMatchObject({ ok: true });
+    // The relay endpoint takes the resigned delivery as it took the original.
+    await expect(
+      w.app.request(w.endpointOf("sentry_prod").url, {
+        method: "POST",
+        headers: resigned.headers,
+        body: resigned.body,
+      }),
+    ).resolves.toMatchObject({ status: 200 });
+  });
 });
