@@ -6,26 +6,8 @@
  * the function that fetches it), and the git session URL, which the sandbox
  * needs but which must never appear in an event, a log or an artifact.
  */
+import { CREDENTIAL_SHAPES } from "@agentrail/sandbox";
 import { findRawCredentials } from "./driver.ts";
-
-/** Value shapes of well-known credentials, whatever variable holds them. */
-const CREDENTIAL_SHAPES: readonly RegExp[] = [
-  /\bsk-ant-[A-Za-z0-9_-]{16,}/g,
-  /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/g,
-  /\bgh[pousr]_[A-Za-z0-9]{30,}/g,
-  /\bgithub_pat_[A-Za-z0-9_]{40,}/g,
-  /\bsfrun_[a-f0-9]{64}\b/g,
-  /\bxox[baprs]-[A-Za-z0-9-]{10,}/g,
-  /\bxapp-\d-[A-Za-z0-9-]{16,}/g,
-  /\blin_api_[A-Za-z0-9]{20,}/g,
-  /\btskey-(?:auth|client|api)-[A-Za-z0-9_-]{16,}/g,
-  // Standard Webhooks signing keys have at least 24 bytes (32 base64 characters).
-  /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/]{32,}={0,2}/g,
-  /\bAIza[A-Za-z0-9_-]{35}\b/g,
-  /\be2b_[A-Za-z0-9_-]{24,}/g,
-  /\bAKIA[0-9A-Z]{16}\b/g,
-  /-----BEGIN ([A-Z ]*PRIVATE KEY)-----(?:[A-Za-z0-9+/=\s]|\\[nr])*(?:-----END \1-----)?/g,
-];
 
 export type SecretGuard = {
   /** A credential the sandbox must never see: refused on the way in, redacted on the way out. */

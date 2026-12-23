@@ -151,6 +151,11 @@ export class SandboxError extends Error {
 }
 
 export {
+  CREDENTIAL_SHAPES,
+  redactCredentialShapes,
+} from "./credential-shapes.ts";
+
+export {
   type CacheExecFn,
   dirSizeBytes,
   isWorktreeDirty,
