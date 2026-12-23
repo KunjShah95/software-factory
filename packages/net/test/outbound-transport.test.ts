@@ -21,6 +21,7 @@ it("rejects the whole DNS answer if any address is excluded", async () => {
     "fe80::1",
     "fd7a:115c:a1e0::1",
     "::ffff:a00:1",
+    "::ffff:a00:1",
     "not an address",
   ]) {
     const send = createOutboundTransport({
@@ -33,6 +34,25 @@ it("rejects the whole DNS answer if any address is excluded", async () => {
       "Outbound destination refused",
     );
   }
+});
+
+it("checks an IPv4-mapped IPv6 literal as its IPv4 address", async () => {
+  for (const host of ["[::ffff:127.0.0.1]", "[::ffff:10.0.0.1]", "[::ffff:169.254.169.254]"]) {
+    const send = createOutboundTransport({
+      request() {
+        throw new Error("unexpected dial");
+      },
+    });
+    await expect(send(new URL(`https://${host}/token`), {})).rejects.toThrow(
+      "Outbound destination refused",
+    );
+  }
+  const send = createOutboundTransport({
+    request() {
+      throw new Error("dialed");
+    },
+  });
+  await expect(send(new URL("https://[::ffff:8.8.8.8]/token"), {})).rejects.toThrow("dialed");
 });
 
 it("dials the approved IP with the original TLS name and HTTP authority", async () => {

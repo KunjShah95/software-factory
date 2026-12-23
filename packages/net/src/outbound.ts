@@ -27,7 +27,23 @@ excluded.addSubnet("2002::", 16, "ipv6");
 
 const ipv6Candidates = new BlockList();
 ipv6Candidates.addSubnet("2000::", 3, "ipv6");
-ipv6Candidates.addSubnet("::ffff:0:0", 96, "ipv6");
+
+/**
+ * The IPv4 address an IPv4-mapped IPv6 address carries, as dotted decimal, or undefined.
+ * A URL serializes `::ffff:a.b.c.d` as `::ffff:hhhh:hhhh`, but both spellings are read.
+ * Checking the IPv4 address directly keeps the policy from relying on BlockList's
+ * cross-family matching (which crashes some Bun versions).
+ */
+function mappedIpv4(ip: string): string | undefined {
+  const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(ip);
+  if (hex) {
+    const high = Number.parseInt(hex[1] as string, 16);
+    const low = Number.parseInt(hex[2] as string, 16);
+    return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
+  }
+  const dotted = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  return dotted?.[1];
+}
 
 /** Checks canonical URL literals. The dialing transport must also check the resolved peer. */
 export function allowedOutboundUrl(url: URL, loopbackTest = false): boolean {
@@ -37,6 +53,8 @@ export function allowedOutboundUrl(url: URL, loopbackTest = false): boolean {
   const host = url.hostname;
   if (host.startsWith("[")) {
     const ip = host.slice(1, -1);
+    const mapped = mappedIpv4(ip);
+    if (mapped !== undefined) return !excluded.check(mapped);
     return ipv6Candidates.check(ip, "ipv6") && !excluded.check(ip, "ipv6");
   }
   if (isIP(host) === 4) return !excluded.check(host);
