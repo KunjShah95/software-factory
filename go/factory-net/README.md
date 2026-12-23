@@ -8,7 +8,7 @@ A VPN is never required by the product. This is the opt-in path from architectur
 
 ```sh
 cd go/factory-net
-go build -o bin/factory-net ./cmd/factory-net    # Go 1.24+ fetches the 1.27.4 toolchain tailscale.com needs
+go build -o bin/factory-net ./cmd/factory-net    # Go 1.24+ fetches the 1.27.5 toolchain tailscale.com needs
 go test ./...                                    # unit tests + an in-process two-node test (~2 s)
 ../../spikes/net/build-matrix.sh                 # darwin/arm64, linux/amd64, linux/arm64 with sizes
 ```

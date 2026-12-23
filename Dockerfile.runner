@@ -44,7 +44,7 @@ RUN case "${TARGETARCH}" in \
     bun -p 'require("./packages/cli/package.json").version' > /out/version
 
 # factory-net (git proxy and egress gateway), statically linked.
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS net-build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS net-build
 ARG TARGETARCH
 WORKDIR /src
 COPY go/factory-net/go.mod go/factory-net/go.sum ./

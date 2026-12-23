@@ -11,7 +11,7 @@
 # factory's own checkout. Every base image is pinned by its multi-platform index digest (amd64
 # and arm64), the same three as action/runner/Dockerfile.
 #
-# No Go. go/factory-net needs Go 1.27.4 and its modules, which the sandbox can't download, and
+# No Go. go/factory-net needs Go 1.27.5 and its modules, which the sandbox can't download, and
 # no gate builds go/: CI's Go jobs test a change there once its pull request is open.
 FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS bun
 FROM node:24-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS node
