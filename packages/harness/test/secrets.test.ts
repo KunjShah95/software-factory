@@ -11,7 +11,8 @@ const shapes: [string, string][] = [
   ["github fine-grained", `github_pat_${"d".repeat(40)}`],
   ["gitlab personal", `glpat-${"e".repeat(20)}`],
   ["gitlab runner", `glrt-${"f".repeat(20)}`],
-  ["sentry", `sntrys_${"g".repeat(20)}`],
+  ["sentry org", `sntrys_${"g".repeat(20)}`],
+  ["sentry user", `sntryu_${"a".repeat(64)}`],
   ["jira", `ATATT${"h".repeat(24)}`],
   ["slack", `xoxb-${"1".repeat(12)}`],
   ["linear", `lin_api_${"2".repeat(20)}`],
@@ -32,7 +33,7 @@ const shapes: [string, string][] = [
 const lookalikes = [
   "the quick brown fox",
   "glpat-abc",
-  "ATATToken",
+  ["ATATT", "oken"].join(""),
   "eyJhbGciOiJIUzI1NiJ9",
   "sk-ant-short",
   "AKIA1234",
@@ -52,6 +53,16 @@ describe("credential shapes", () => {
     it(`leaves ${JSON.stringify(sample)} alone`, () => {
       expect(createSecretGuard().redact(sample)).toBe(sample);
     });
+
+  it("scans a long non-token candidate in linear time", () => {
+    // 224 KB of `eyJ` starts with no dot: every start used to backtrack through the rest of
+    // the run, which took ~13 s. The bound is generous enough not to flake, tight enough to
+    // fail a quadratic scan. Runs on Bun as well, since release builds use it.
+    const probe = "eyJaaaaaaaaaa-".repeat(16_000);
+    const started = performance.now();
+    expect(createSecretGuard().redact(probe)).toBe(probe);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
 });
 
 describe("registered values", () => {

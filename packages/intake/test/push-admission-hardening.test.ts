@@ -91,10 +91,11 @@ describe("the push admission store", () => {
     store.prune(2_000, () => 100);
     expect(store.get("checkout:done")).toBeUndefined();
     expect(store.get("checkout:pending")).toBeDefined();
-    // A source with no maximum age keeps its rows.
+    // A source with no maximum age keeps its rows. The first prune scheduled the next sweep
+    // at 62_000, and an earlier `now` returns before the callback runs.
     store.commit(match("checkout:kept"), 1_000);
     store.complete("checkout:kept");
-    store.prune(2_000, () => undefined);
+    store.prune(62_000, () => undefined);
     expect(store.get("checkout:kept")).toBeDefined();
   });
 });

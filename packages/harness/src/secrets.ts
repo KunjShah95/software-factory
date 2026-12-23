@@ -16,8 +16,9 @@ const CREDENTIAL_SHAPES: readonly RegExp[] = [
   /\bgithub_pat_[A-Za-z0-9_]{40,}/g,
   // GitLab: personal, runner, deploy, CI/CD and pipeline trigger tokens.
   /\bgl(?:pat|rt|dt|cbt|ptt)-[A-Za-z0-9_-]{20,}/g,
-  // Sentry's user auth token, and Jira's API token.
+  // Sentry's organization and user auth tokens, and Jira's API token.
   /\bsntrys_[A-Za-z0-9_+/=.-]{16,}/g,
+  /\bsntryu_[a-f0-9]{64}\b/g,
   /\bATATT[A-Za-z0-9_-]{20,}/g,
   /\bsfrun_[a-f0-9]{64}\b/g,
   /\bxox[baprs]-[A-Za-z0-9-]{10,}/g,
@@ -31,8 +32,11 @@ const CREDENTIAL_SHAPES: readonly RegExp[] = [
   // AWS access key ids, long-term and temporary (session tokens).
   /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/g,
   // A JWT: two JSON segments and a signature. Run tokens are `sfrun_`, but an OAuth or
-  // identity token of the shape could reach a transcript too.
-  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
+  // identity token of the shape could reach a transcript too. The lookbehind is what keeps
+  // this linear: it admits only the first `eyJ` of a run of token characters, so a long run
+  // with no dot is scanned once instead of once per `eyJ` start (a `{10,}\.` suffix backtracks
+  // through the whole run on failure).
+  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
   /-----BEGIN ([A-Z ]*PRIVATE KEY)-----(?:[A-Za-z0-9+/=\s]|\\[nr])*(?:-----END \1-----)?/g,
 ];
 

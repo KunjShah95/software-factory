@@ -13,7 +13,8 @@ const SHAPES: readonly RegExp[] = [
   /\bAIza[A-Za-z0-9_-]{35}\b/g,
   /\be2b_[A-Za-z0-9_-]{24,}/g,
   /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/g,
-  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
+  // The lookbehind keeps candidate matching linear on a long run with no dot (see harness secrets).
+  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g,
   /-----BEGIN ([A-Z ]*PRIVATE KEY)-----(?:[A-Za-z0-9+/=\s]|\\[nr])*(?:-----END \1-----)?/g,
 ];
 

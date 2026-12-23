@@ -155,10 +155,10 @@ describe("the signature check", () => {
       authenticated: true,
     });
     const wrong = `${signature[0] === "0" ? "1" : "0"}${signature.slice(1)}`;
-    expect(sentryAdapter.verify(request(wrong), secrets, 0)).toMatchObject({
-      ok: false,
-      code: "bad_signature",
-    });
+    const refused = sentryAdapter.verify(request(wrong), secrets, 0);
+    expect(refused).toMatchObject({ ok: false, code: "bad_signature" });
+    // `toMatchObject` accepts extra fields: a bad signature must not count as authenticated.
+    expect(refused).not.toHaveProperty("authenticated", true);
   });
 });
 
