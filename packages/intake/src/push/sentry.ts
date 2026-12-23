@@ -28,6 +28,7 @@ export const sentryAdapter = signedAdapter({
   signatureHeader: "sentry-hook-signature",
   relay: true,
   maxAgeMs: DAY_MS,
+  maxFutureMs: 300_000,
   inspect(body) {
     const action = string(body.action);
     if (!action) return refuse("unsupported", "Missing Sentry action");

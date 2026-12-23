@@ -37,6 +37,7 @@ export const slackAdapter = signedAdapter({
   signatureHeader: "x-slack-signature",
   mode: "slack",
   signedWindowMs: 300_000,
+  maxFutureMs: 300_000,
   decode,
   inspect(body) {
     const eventKey = body.type === "event_callback" ? string(body.event_id) : undefined;

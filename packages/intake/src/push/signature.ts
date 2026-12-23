@@ -105,6 +105,8 @@ type AdapterOptions = {
   relay?: boolean;
   signedWindowMs?: number;
   maxAgeMs?: number;
+  /** How far ahead of `now` a signed event time may be (default: no bound). */
+  maxFutureMs?: number;
   decode?: (bytes: Uint8Array) => Payload | undefined;
   eventHeader?: string;
   inspect(body: Payload): EventProof | Refusal;
@@ -213,6 +215,12 @@ export function signedAdapter(options: AdapterOptions): PushAdapter {
       (!Number.isFinite(now) || now - eventTime > maxAgeMs)
     )
       return refuse("stale", "Signed event is older than the source maximum age");
+    if (
+      eventTime !== undefined &&
+      options.maxFutureMs !== undefined &&
+      (!Number.isFinite(now) || eventTime - now > options.maxFutureMs)
+    )
+      return refuse("stale", "Signed event is dated in the future");
   }
 
   return {

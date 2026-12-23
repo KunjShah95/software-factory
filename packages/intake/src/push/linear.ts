@@ -34,6 +34,7 @@ export const linearAdapter = signedAdapter({
   types: ["linear.issue_assigned", "linear.agent_session_created"],
   signatureHeader: "linear-signature",
   signedWindowMs: 60_000,
+  maxFutureMs: 300_000,
   inspect(body) {
     const session = object(body.agentSession);
     const data = session ?? object(body.data);

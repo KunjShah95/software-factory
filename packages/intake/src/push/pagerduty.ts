@@ -17,6 +17,7 @@ export const pagerDutyAdapter = signedAdapter({
   mode: "pagerduty",
   relay: true,
   maxAgeMs: DAY_MS,
+  maxFutureMs: 300_000,
   inspect(body) {
     const event = object(body.event);
     const occurredAt = date(event?.occurred_at);
